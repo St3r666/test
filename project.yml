@@ -1,0 +1,48 @@
+name: Pomodoro
+options:
+  bundleIdPrefix: com.example
+  deploymentTarget:
+    iOS: "17.0"
+  createIntermediateGroups: true
+settings:
+  base:
+    SWIFT_VERSION: "5.0"
+    MARKETING_VERSION: "1.0"
+    CURRENT_PROJECT_VERSION: "1"
+targets:
+  Pomodoro:
+    type: application
+    platform: iOS
+    sources:
+      - Pomodoro
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.example.pomodoro
+        INFOPLIST_KEY_CFBundleDisplayName: 番茄时钟
+        INFOPLIST_KEY_UILaunchScreen_Generation: YES
+        INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents: YES
+        INFOPLIST_KEY_UISupportedInterfaceOrientations: UIInterfaceOrientationPortrait
+        GENERATE_INFOPLIST_FILE: YES
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
+        TARGETED_DEVICE_FAMILY: "1"
+        CODE_SIGN_STYLE: Automatic
+  PomodoroTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources:
+      - PomodoroTests
+    dependencies:
+      - target: Pomodoro
+    settings:
+      base:
+        GENERATE_INFOPLIST_FILE: YES
+schemes:
+  Pomodoro:
+    build:
+      targets:
+        Pomodoro: all
+        PomodoroTests: [test]
+    test:
+      targets:
+        - PomodoroTests
