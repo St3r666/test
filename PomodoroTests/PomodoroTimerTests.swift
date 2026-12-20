@@ -2,12 +2,13 @@ import XCTest
 @testable import Pomodoro
 
 final class PomodoroTimerTests: XCTestCase {
+    private let suiteName = "PomodoroTimerTests"
     private var defaults: UserDefaults!
     private let start = Date(timeIntervalSince1970: 1_800_000_000)
 
     override func setUp() {
-        defaults = UserDefaults(suiteName: #file)
-        defaults.removePersistentDomain(forName: #file)
+        defaults = UserDefaults(suiteName: suiteName)
+        defaults.removePersistentDomain(forName: suiteName)
     }
 
     private func makeTimer(now: Date? = nil) -> PomodoroTimer {
