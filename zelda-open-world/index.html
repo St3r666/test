@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>海拉鲁之息 · Echoes of the Wild</title>
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpolygon points='32,6 18,32 46,32' fill='%23f0d27a'/%3E%3Cpolygon points='18,32 4,58 32,58' fill='%23f0d27a'/%3E%3Cpolygon points='46,32 32,58 60,58' fill='%23f0d27a'/%3E%3C/svg%3E" />
+    <link rel="stylesheet" href="./src/styles.css" />
+  </head>
+  <body>
+    <div id="game-container"></div>
+
+    <!-- Cinematic Title Overlay (live 3D camera gliding behind) -->
+    <div id="title-screen" class="title-screen">
+      <div class="title-vignette"></div>
+      <div class="title-content">
+        <div class="title-emblem">
+          <svg viewBox="0 0 120 72" class="triforce-svg" aria-hidden="true">
+            <polygon points="60,6 40,40 80,40" fill="none" stroke="#f0d27a" stroke-width="2.4" />
+            <polygon points="40,40 20,70 60,70" fill="none" stroke="#f0d27a" stroke-width="2.4" />
+            <polygon points="80,40 60,70 100,70" fill="none" stroke="#f0d27a" stroke-width="2.4" />
+            <circle cx="60" cy="40" r="3" fill="#4ce8ff" />
+          </svg>
+        </div>
+        <div class="title-subtitle">OPEN WORLD ADVENTURE</div>
+        <h1 class="title-main">海拉鲁之息</h1>
+        <div class="title-en">ECHOES OF THE WILD</div>
+        <p class="title-desc">
+          穿越古老的复苏高地——探索时光神殿遗迹、攀登希卡高塔、滑翔俯瞰圣镜湖与樱花圣树林。
+        </p>
+        <div class="title-actions">
+          <button id="btn-start" class="btn-primary">踏上旅途 · ENTER HYRULE</button>
+        </div>
+        <div class="title-loading" id="loading-status">正在载入 Blender 3D 世界模型与光影着色器...</div>
+      </div>
+    </div>
+
+    <!-- Active Gameplay HUD -->
+    <div id="hud" class="hud hidden">
+      <!-- Top Left: Hearts & Counters -->
+      <div class="hud-top-left">
+        <div id="hearts-row" class="hearts-row"></div>
+        <div class="resource-strip">
+          <div class="res-pill" title="卢比 Rupees">
+            <span class="res-gem rupee-gem"></span>
+            <span id="rupee-count">0</span>
+          </div>
+          <div class="res-pill" title="试炼神庙 Shrines">
+            <span class="res-gem shrine-gem"></span>
+            <span id="shrine-count">0 / 3</span>
+          </div>
+          <div class="res-pill" title="克洛格种子 Korok Seeds">
+            <span class="res-gem korok-gem"></span>
+            <span id="korok-count">0 / 5</span>
+          </div>
+          <div class="res-pill" title="野生苹果 Apples">
+            <span class="res-gem apple-gem"></span>
+            <span id="apple-count">3</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Top Center: Region Banner & Objectives -->
+      <div id="region-banner" class="region-banner hidden">
+        <div class="region-line"></div>
+        <div id="region-name-cn" class="region-name-cn">复苏之崖</div>
+        <div id="region-name-en" class="region-name-en">RESURRECTION OVERLOOK</div>
+        <div class="region-line"></div>
+      </div>
+
+      <!-- Top Right: Controls Quick Hint & Time -->
+      <div class="hud-top-right">
+        <div class="time-pill">
+          <span id="time-icon">☀</span>
+          <span id="time-label">09:15</span>
+          <span class="key-badge">T 切时段</span>
+        </div>
+        <div class="quick-hint">
+          <span><b>WASD</b> 移动</span>
+          <span><b>Shift</b> 冲刺</span>
+          <span><b>Space</b> 跳 / 攀爬 / 滑翔</span>
+          <span><b>左键</b> 剑技</span>
+          <span><b>右键</b> 弓箭 / 空中林克时间</span>
+          <span><b>R</b> 希卡能力</span>
+          <span><b>M</b> 地图</span>
+        </div>
+      </div>
+
+      <!-- Center: Bow Aim Crosshair -->
+      <div id="crosshair" class="crosshair hidden">
+        <div class="crosshair-ring"></div>
+        <div class="crosshair-dot"></div>
+      </div>
+
+      <!-- World-Projected Stamina Wheel -->
+      <div id="stamina-wheel-wrap" class="stamina-wheel-wrap hidden">
+        <svg viewBox="0 0 64 64" class="stamina-svg">
+          <circle cx="32" cy="32" r="24" class="stamina-bg" />
+          <circle id="stamina-arc" cx="32" cy="32" r="24" class="stamina-arc" />
+        </svg>
+      </div>
+
+      <!-- Flurry Rush / Bullet Time indicator -->
+      <div id="slowmo-badge" class="slowmo-badge hidden">林克时间 · FOCUS</div>
+
+      <!-- Context Interaction Prompt -->
+      <div id="interact-prompt" class="interact-prompt hidden">
+        <span class="prompt-key">E</span>
+        <span id="interact-text">调查</span>
+      </div>
+
+      <!-- Bottom Left: Sheikah Runes -->
+      <div class="hud-bottom-left">
+        <div class="rune-bar">
+          <div class="rune-slot active" data-rune="0">
+            <span class="rune-num">1</span>
+            <span class="rune-icon">◈</span>
+            <span class="rune-label">遥控炸弹</span>
+          </div>
+          <div class="rune-slot" data-rune="1">
+            <span class="rune-num">2</span>
+            <span class="rune-icon">⧗</span>
+            <span class="rune-label">静止器</span>
+          </div>
+          <div class="rune-slot" data-rune="2">
+            <span class="rune-num">3</span>
+            <span class="rune-icon">≋</span>
+            <span class="rune-label">英杰疾风</span>
+          </div>
+          <div class="rune-slot" data-rune="eat" id="quick-eat-slot">
+            <span class="rune-num">H</span>
+            <span class="rune-icon">♥</span>
+            <span class="rune-label">吃苹果</span>
+          </div>
+        </div>
+        <div id="toast-message" class="toast-message hidden"></div>
+      </div>
+
+      <!-- Bottom Right: Circular BotW Mini-map -->
+      <div class="hud-bottom-right">
+        <div class="minimap-frame">
+          <canvas id="minimap-canvas" width="164" height="164"></canvas>
+          <div class="minimap-compass-n">N</div>
+          <div class="minimap-coords" id="player-coords">0, 0</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Full World Map & Fast Travel Modal (M) -->
+    <div id="map-modal" class="modal-overlay hidden">
+      <div class="map-panel">
+        <div class="map-header">
+          <div>
+            <div class="map-title">希卡石板 · 复苏高地全图</div>
+            <div class="map-sub">点击已激活的神庙或高塔图标可瞬间传送 · 按 M 或 ESC 关闭</div>
+          </div>
+          <button id="btn-close-map" class="btn-ghost">关闭 [M]</button>
+        </div>
+        <div class="map-canvas-wrap">
+          <canvas id="worldmap-canvas" width="640" height="640"></canvas>
+        </div>
+        <div class="map-legend">
+          <span><i class="dot dot-player"></i>当前位置</span>
+          <span><i class="dot dot-shrine-on"></i>已激活神庙 (可传送)</span>
+          <span><i class="dot dot-shrine-off"></i>未激活神庙</span>
+          <span><i class="dot dot-tower"></i>希卡高塔</span>
+          <span><i class="dot dot-temple"></i>时光神殿</span>
+          <span><i class="dot dot-camp"></i>篝火营地</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Pause / Help / Pointer Lock Hint -->
+    <div id="pointer-hint" class="pointer-hint hidden">
+      点击画面锁定视角 · 按住鼠标拖动也可自由旋转视角 · ESC 释放鼠标
+    </div>
+
+    <script type="module" src="./src/main.ts"></script>
+  </body>
+</html>
